@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="stats-banner">
+    <div class="stat-card">
+        <h3>Total Registered</h3>
+        <p>{{ total_patients }}</p>
+    </div>
+    <div class="stat-card" style="border-left-color: var(--warning-color);">
+        <h3>Currently Admitted</h3>
+        <p>{{ active_patients }}</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+        <h2>Patient Database</h2>
+        <a href="{{ url_for('add_patient') }}" class="btn btn-primary">+ Add Pateint</a>
+        <form method="GET" action="{{ url_for('index') }}" style="display: flex; gap: 0.5rem; max-width: 400px; width: 100%;">
+            <input type="text" name="search" placeholder="Search by name or contact number..." value="{{ search_query or '' }}">
+            <button type="submit" class="btn btn-primary">Find</button>
+            {% if search_query %}
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <table style="width:100%">
+        <thead>
+            <tr>
+                <th>Reg ID</th>
+                <th>Patient Name</th>
+                <th>Age/Gender</th>
+                <th>Admission Date</th>
+                <th>Discharge Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+                <th>Due Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td><strong>#{{ patient.id }}</strong></td>
+                <td>{{ patient.name }}</td>
+                <td>{{ patient.age }} / {{ patient.gender }}</td>
+                <td>{{ patient.admitted_date | format_date }}</td>
+                <td>{{ patient.discharge_date | format_date or '-' }}</td>
+                <td>
+                    {% if patient.status == 'Admitted' %}
+                        <span class="badge badge-admitted">Admitted</span>
+                    {% else %}
+                        <span class="badge badge-discharged">Discharged</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ url_for('billing', id=patient.id) }}" class="btn btn-primary btn-small"> Bill & Collect</a>
+                        <a href="{{ url_for('edit_patient', id=patient.id) }}" class="btn btn-secondary btn-small">📝 Edit Info</a>
+                        <a href="{{ url_for('delete_patient', id=patient.id) }}" class="btn btn-secondary btn-small">🗑️ Delete</a>
+                    </div>
+                </td>
+                 <td>
+                    {% if patient.balance_due > 0 %}
+                        <span style="color: var(--danger-color); font-weight: 650;">{{ "%.2f"|format(patient.balance_due) }}</span>
+                    {% elif patient.balance_due < 0 %}
+                        <span style="color: var(--success-color); font-weight: 650;">{{ "%.2f"|format(patient.balance_due|abs) }} (Cr)</span>
+                    {% else %}
+                        <span style="color: #a0aec0;">0.00</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: #718096;">No patient entries located in the system.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

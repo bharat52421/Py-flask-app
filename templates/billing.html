@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header Panel -->
+
+<div class="panel" style="background: linear-gradient(135deg, #2b6cb0, #2c5282); color: white;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div>
+            <h1 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Billing Panel: {{ patient.name }}</h1>
+            <p><strong>Reg ID:</strong> #{{ patient.id }} &nbsp;|&nbsp; 
+               <strong>Admission:</strong> {{ patient.admitted_date | format_date }} &nbsp;|&nbsp;
+               <strong>Status:</strong> 
+               {% if patient.status == 'Admitted' %}
+                <span style="background: #feebc8; color: #c05621; padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">Admitted</span>
+               {% else %}
+                <span style="background: #c6f6d5; color: #22543d; padding: 0.1rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.8rem;">Discharged (On {{ patient.discharge_date | format_date }})</span>
+               {% endif %}
+            </p>
+        </div>
+        <div>
+            <a href="{{ url_for('invoice', id=patient.id) }}" class="btn" style="background-color: #289c57; color: white;">📄 Generate Invoice</a>
+        </div>
+    </div>
+</div>
+
+<div class="billing-grid">
+    <!-- Charges Panel -->
+    <div class="panel">
+        <h2>Patient Charges</h2>
+        
+        <!-- Add Charge Form -->
+        <form action="{{ url_for('add_charge', id=patient.id) }}" method="POST" style="background: #edf2f7; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select name="category" required>
+                        <option value="Consulting Charge">Consulting Charge</option>
+                        <option value="Room Charge">Room Charge</option>
+                        <option value="Doctor visit Charge">Doctor visit Charge</option>
+                        <option value="Nursing Charge">Nursing Charge</option>
+                        <option value="ICU Charge">ICU Charge</option>
+                        <option value="ECG Charge">ECG Charge</option>
+                        <option value="Other Miscellaneous">Other Miscellaneous</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="amount">Amount</label>
+                    <input type="number" step="0.01" name="amount" required placeholder="0.00">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="description">Particulars Description</label>
+                <input type="text" name="description" placeholder="e.g. Semi-Private Room (Day 1-3), Painkillers" notrequired>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">Billing Date</label>
+                    <input type="date" name="date" value="{{ now.strftime('%Y-%m-%d') }}">
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">+ Add Charge</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Charges Ledger Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Particulars</th>
+                    <th>Amount </th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in charges %}
+                <tr>
+                    
+                    <td>
+                        {{ item.category }}
+                        <br>
+                        <small style="color: #718096;">{{ item.date | format_date }}</small></td>
+                    
+                    <td>
+                        <strong>{{ item.description }}</strong>
+                    </td>
+                    <td>{{ "%.2f"|format(item.amount) }}</td>
+                    <td>
+                        <form action="{{ url_for('delete_charge', patient_id=patient.id, charge_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Remove charge item?')">×</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #718096; padding: 1rem;">No charges applied yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Deposits Panel -->
+    <div class="panel">
+        <h2>Deposits & Payments</h2>
+
+        <!-- Add Deposit Form -->
+        <form action="{{ url_for('add_deposit', id=patient.id) }}" method="POST" style="background: #edf2f7; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="amount">Deposit Amount </label>
+                    <input type="number" step="0.01" name="amount" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="payment_mode">Payment Mode</label>
+                    <select name="payment_mode" required>
+                        <option value="Cash">Cash</option>
+                        <option value="Card">Credit/Debit Card</option>
+                        <option value="UPI/Transfer">UPI / Bank Transfer</option>
+                        <option value="Insurance">Insurance Pre-Auth</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="date">Payment Date</label>
+                    <input type="date" name="date" value="{{ now.strftime('%Y-%m-%d') }}">
+                </div>
+                <div class="form-group" style="display: flex; align-items: flex-end;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">+ Record Deposit</button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Deposits Ledger Table -->
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Payment Mode</th>
+                    <th>Amount </th>
+                    <th style="width: 50px;"></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in deposits %}
+                <tr>
+                    <td>{{ item.date | format_date }}</td>
+                    <td>{{ item.payment_mode }}</td>
+                    <td>{{ "%.2f"|format(item.amount) }}</td>
+                    <td>
+                        <form action="{{ url_for('delete_deposit', patient_id=patient.id, deposit_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger btn-small" onclick="return confirm('Remove deposit transaction?')">×</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="text-align: center; color: #718096; padding: 1rem;">No deposits documented.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Statement Summary Panel -->
+<div class="panel">
+    <h2>Charges & Deposits Summary</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 1rem;">
+        <div style="background-color: #edf2f7; padding: 1rem; border-radius: 4px; text-align: center;">
+            <h4 style="color: #4a5568;">Total Cumulative Charges</h4>
+            <p style="font-size: 1.5rem; font-weight: bold; color: var(--text-color);">{{ "%.2f"|format(total_charges) }}</p>
+        </div>
+        <div style="background-color: #e6fffa; padding: 1rem; border-radius: 4px; text-align: center;">
+            <h4 style="color: #234e52;">Total Deposited</h4>
+            <p style="font-size: 1.5rem; font-weight: bold; color: #2c7a7b;">{{ "%.2f"|format(total_deposits) }}</p>
+        </div>
+        <div style="background-color: #fff5f5; padding: 1rem; border-radius: 4px; text-align: center; border: 1px dashed var(--danger-color);">
+            <h4 style="color: #742a2a;">Balance Outstanding</h4>
+            <p style="font-size: 1.5rem; font-weight: bold; color: var(--danger-color);">{{ "%.2f"|format(balance_due) }}</p>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

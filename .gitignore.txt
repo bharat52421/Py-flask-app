@@ -1,0 +1,17 @@
+# Ignore virtual environments
+venv/
+env/
+ENV/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore local environment variables (passwords, API keys)
+.env
+
+# Ignore operating system files
+.DS_Store
+Thumbs.db

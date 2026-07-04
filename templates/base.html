@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> App </title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="logo" style="position:relative; display:flex; align-items:center; padding:0.5rem 0.5rem;">
+        <a href="{{ url_for('index') }}" class="brand" style="margin:0 auto; text-align:center; text-decoration:none; color:inherit;left:1%; transform:translateX(0.1%);">
+            <img src="{{ url_for('static', filename='logo.jpg') }}" alt="AB Billing" style="max-height:230px; width:1350px; margin:0px;auto;">
+        </a>
+ </header>
+
+    {% if session.get('username') %}
+    <div class="user-bar no-print" style="background: #2b6cb0; padding: 0.6rem 2rem; display: flex; justify-content: flex-end; align-items: center; gap: 1.2rem; font-size: 1rem; max-width: 1350px; margin: 0 auto; border-radius: 4px;">
+        <a href="{{ url_for('index') }}" class="btn btn-primary btn-small" style="background-color:rgb(44, 160, 91); color: white; width: max-content; margin-right: auto;">📄 Main</a>
+        <span style="color: rgba(255,255,255,0.85);">👤 <strong style="color: #fff;">Welcome , {{ session.username }}</strong></span>
+        <a href="{{ url_for('change_password') }}" style="color: #bee3f8; text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#bee3f8'">🔒 Change Password</a>
+        <a href="{{ url_for('logout') }}" style="color: #fed7d7; text-decoration: none; font-weight: 600; transition: color 0.2s;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#fed7d7'">Logout</a>
+    </div>
+    {% endif %}
+ 
+   <div class="container">
+        <!-- Flash Alerts -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages no-print">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

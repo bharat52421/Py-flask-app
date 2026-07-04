@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="panel" style="max-width: 800px; margin: 0 auto;">
+    <h2>{% if patient %}Modify Patient Record (Reg ID: #{{ patient.id }}){% else %}New Patient Registration{% endif %}</h2>
+    
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" required value="{{ patient.name if patient else '' }}">
+            </div>
+            <div class="form-group" style="max-width: 150px;">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" value="{{ patient.age if patient else '' }}">
+            </div>
+            <div class="form-group" style="max-width: 150px;">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                    <option value="Male" {% if patient and patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if patient and patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if patient and patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" id="phone" name="phone" value="{{ patient.phone if patient else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="admitted_date">Admission Date *</label>
+                <input type="date" id="admitted_date" name="admitted_date" required value="{{ patient.admitted_date if patient else now.strftime('%Y-%m-%d') }}">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="address">Residential Address</label>
+            <textarea id="address" name="address" rows="2">{{ patient.address if patient else '' }}</textarea>
+        </div>
+
+        {% if patient %}
+        <div class="form-row" style="background-color: #edf2f7; padding: 1rem; border-radius: 4px; margin-bottom: 1.2rem;">
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status" onchange="toggleDischargeDate(this.value)">
+                    <option value="Admitted" {% if patient.status == 'Admitted' %}selected{% endif %}>Admitted (Active)</option>
+                    <option value="Discharged" {% if patient.status == 'Discharged' %}selected{% endif %}>Discharged (Final Bill Eligible)</option>
+                </select>
+            </div>
+            <div class="form-group" id="discharge_date_group" style="{% if patient.status == 'Admitted' %}display:none;{% endif %}">
+                <label for="discharge_date">Discharge Date</label>
+                <input type="date" id="discharge_date" name="discharge_date" value="{{ patient.discharge_date or now.strftime('%Y-%m-%d') }}">
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+         
+    </form>
+    
+</div>
+
+<script>
+function toggleDischargeDate(status) {
+    const group = document.getElementById('discharge_date_group');
+    if (status === 'Discharged') {
+        group.style.display = 'block';
+    } else {
+        group.style.display = 'none';
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="panel no-print" style="margin-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: left;">
+   <div><a href="{{ url_for('billing', id=patient.id) }}" class="btn btn-primary">Back to Billing Workspace</a></div>
+   <div><button onclick="window.print()" class="btn btn-primary" >🖨️ Print Invoice / Receipt</button></div>
+</div>
+
+
+    <!-- Patient Metadata Section -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 1rem;">
+        <div>
+           <!-- <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #4a5568;">Bill To Patient:</h3>-->
+            <p><strong>Pateint Name:</strong> {{ patient.name }}</p>
+            <p><strong>Age/Gender:</strong> {{ patient.age }} yrs / {{ patient.gender }}</p>
+            <p><strong>Phone:</strong> {{ patient.phone }}</p>
+            <p><strong>Address:</strong> {{ patient.address or 'N/A' }}</p>
+        </div>
+        <div style="text-align: right;">
+            <!--<h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #4a5568;">Administrative Tracking:</h3>-->
+            <p><strong>Registration ID:</strong> #{{ patient.id }}</p>
+            <p><strong>Admission Date:</strong> {{ patient.admitted_date | format_date }}</p>
+            <p><strong>Discharge Date:</strong> {{ patient.discharge_date | format_date or 'N/A' }}</p>
+            <p><strong>Status of Case:</strong> {{ patient.status }}</p>
+        </div>
+    </div>
+
+    <!-- Charges Categories Summary -->
+    <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #4a5568;">Applied Categorical Charges</h3>
+    <table style="width: 100%; margin-bottom: 2rem;">
+        <thead>
+            <tr>
+                <th>Service Area Category</th>
+                <th style="text-align: right;">Total Amount</th>
+            </tr>
+        </thead>
+       
+        <tbody>
+            <tr>
+                <td>Consulting Charge</td>
+                <td style="text-align: right;">{{ "%.2f"|format(consulting_charges) }}</td>
+            </tr>
+            <tr>
+                <td>Room Charge</td>
+                <td style="text-align: right;">{{ "%.2f"|format(room_charges) }}</td>
+            </tr>
+            <tr>
+                <td>Doctor visit Charge </td>
+                <td style="text-align: right;">{{ "%.2f"|format(doctor_visit_charges) }}</td>
+            </tr>
+            <tr>
+                <td>Nursing Charge</td>
+                <td style="text-align: right;">{{ "%.2f"|format(nursing_charges) }}</td>
+            </tr>
+            <tr>
+                <td>ICU Charge </td>
+                <td style="text-align: right;">{{ "%.2f"|format(icu_charges) }}</td>
+            </tr>
+            <tr>
+                <td>ECG Charge </td>
+                <td style="text-align: right;">{{ "%.2f"|format(ecg_charges) }}</td>
+            </tr>
+            <tr>
+                <td>Other Miscellaneous </td>
+                <td style="text-align: right;">{{ "%.2f"|format(other_charges) }}</td>
+            </tr>
+            <tr style="border-top: 2px solid #000; font-weight: bold;">
+                <td>Total Gross Charges</td>
+                <td style="text-align: right;">{{ "%.2f"|format(total_charges) }}</td>
+            </tr>
+        </tbody>
+
+
+    </table>
+
+    <!-- Deposits Subtracted Section -->
+    <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem; color: #4a5568;">Payments Received & Deposits Subtracted</h3>
+    <table style="width: 100%; margin-bottom: 2rem;">
+        <thead>
+            <tr>
+                <th>Transaction Date</th>
+                <th>Method / Reference</th>
+                <th style="text-align: right;">Amount Paid </th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in deposits %}
+            <tr>
+                <td>{{ item.date | format_date }}</td>
+                <td>{{ item.payment_mode }}</td>
+                <td style="text-align: right;">-{{ "%.2f"|format(item.amount) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="3" style="text-align: center; color: #718096; padding: 0.5rem;">No pre-deposits recorded.</td>
+            </tr>
+            {% endfor %}
+            <tr style="border-top: 2px solid #000; font-weight: bold;">
+                <td colspan="2">Total Collected Payments</td>
+                <td style="text-align: right; color: #2c7a7b;">-{{ "%.2f"|format(total_deposits) }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- Final Calculation Box -->
+    <div style="display: flex; justify-content: flex-end;">
+        <div style="width: 300px; border-top: 3px double #000; padding-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span>Gross Total Charges:</span>
+                <span>{{ "%.2f"|format(total_charges) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #2c7a7b;">
+                <span>Deposits Subtracted:</span>
+                <span>-{{ "%.2f"|format(total_deposits) }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.25rem; border-top: 1px solid #e2e8f0; padding-top: 0.5rem;">
+                <span>Balance Due:</span>
+                <span>{{ "%.2f"|format(balance_due) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sign-off Block -->
+    <div style="margin-top: 4rem; display: flex; justify-content: space-between;">
+        <div style="width: 200px; border-top: 1px solid #718096; text-align: center; padding-top: 0.5rem;">
+            <small>Patient / Guardian Signature</small>
+        </div>
+        <div style="width: 200px; border-top: 1px solid #718096; text-align: center; padding-top: 0.5rem;">
+            <small>Authorized Accountant Stamp</small>
+        </div>
+    </div>
+    
+</div>
+
+{% endblock %}
